@@ -74,6 +74,13 @@ Conviene quindi attivare **Avvia con Windows** (clic destro sull'app desktop).
 
 Con i primi due, **Trasparenza del vetro** regola quanto è velato il vetro (anteprima dal vivo; Annulla o Esc ripristinano).
 
+## Novità in sviluppo (branch `develop`)
+
+- **Resta sul desktop con Win+D**: quando il desktop passa in primo piano CalendaWin si rimette davanti (`desktop/desktop-keeper.js`, funzioni di Windows tramite koffi).
+- **Colori chiari / scuri / come Windows** (⚙ → Colori), per tutti e tre i temi; "Scuro" ora si chiama **Opaco**.
+- **Sincronizzazione più veloce**: ogni 2 minuti l'app chiede a Google se un calendario è cambiato e lo riscarica solo in quel caso (download completo comunque ogni 30 minuti e con ⟳). I link iCal restano a 10 minuti, Outlook a 5.
+- **Calendari Outlook / Microsoft 365** (`desktop/microsoft.js`, Microsoft Graph, permessi `Calendars.Read` e `User.Read`). La sezione compare solo se c'è `desktop/ms-client.json` = `{"client_id": "…"}` (ID applicazione di Microsoft Entra, client pubblico, redirect `http://localhost`); il file non è nel repository.
+
 ## Uso dell'app desktop
 
 - Trascina dall'intestazione per spostarla; la posizione viene ricordata.

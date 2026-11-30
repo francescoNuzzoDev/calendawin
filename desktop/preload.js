@@ -23,6 +23,13 @@ contextBridge.exposeInMainWorld('widget', {
     setEnabled: (selection) => ipcRenderer.invoke('google-set-enabled', selection),
     openConsole: () => ipcRenderer.send('open-google-console'),
   },
+  microsoft: {
+    status: () => ipcRenderer.invoke('ms-status'),
+    signIn: (loginHint) => ipcRenderer.invoke('ms-sign-in', loginHint),
+    signOut: (email) => ipcRenderer.invoke('ms-sign-out', email),
+    sync: () => ipcRenderer.invoke('ms-sync'),
+    setEnabled: (selection) => ipcRenderer.invoke('ms-set-enabled', selection),
+  },
   openMeeting: (url) => ipcRenderer.send('open-meeting', url),
   openLink: (url) => ipcRenderer.send('open-link', url),
   fitHeight: (height) => ipcRenderer.send('fit-height', height),

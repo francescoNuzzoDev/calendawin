@@ -28,6 +28,8 @@
     },
     "files": [
       "main.js",
+      "ms-client.json",
+      "microsoft.js",
       "oauth-client.json",
       "i18n.js",
       "preload.js",

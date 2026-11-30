@@ -76,8 +76,9 @@ function indexEvents(raw) {
 }
 
 async function refresh(force = false) {
-  const [urls, g] = await Promise.all([window.widget.getCalendars(), window.widget.google.status()]);
-  state.hasCalendars = urls.length > 0 || g.accounts.some((acc) => acc.calendars.some((c) => c.enabled));
+  const [urls, g, m] = await Promise.all([window.widget.getCalendars(), window.widget.google.status(), window.widget.microsoft.status()]);
+  const anyEnabled = (s) => s.accounts.some((acc) => acc.calendars.some((c) => c.enabled));
+  state.hasCalendars = urls.length > 0 || anyEnabled(g) || anyEnabled(m);
   if (!state.hasCalendars) {
     state.events = [];
     state.byDay = new Map();
@@ -384,6 +385,52 @@ const gState = { status: null, busy: false, busyLabel: null, error: null, select
 // IPC errors arrive as "Error invoking remote method 'x': Error: message"
 const ipcMessage = (err) => String(err?.message || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 
+/** Runs an account action (sign in, sync…) for Google (gState) or Microsoft (msState). */
+async function providerAction(st, rerender, fn, label = null) {
+  st.busy = true;
+  st.busyLabel = label;
+  st.error = null;
+  rerender();
+  try {
+    st.status = await fn();
+  } catch (err) {
+    st.error = ipcMessage(err);
+  } finally {
+    st.busy = false;
+    rerender();
+  }
+}
+
+const msState = { status: null, busy: false, busyLabel: null, error: null, selection: new Map() };
+
+function renderMicrosoft() {
+  const s = msState.status;
+  const box = $('msBox');
+  const show = !!s?.available;
+  box.hidden = !show;
+  $('msTitle').hidden = !show;
+  if (!show) return;
+  box.replaceChildren();
+  const m = window.widget.microsoft;
+  const act = (fn, label) => providerAction(msState, renderMicrosoft, fn, label);
+  for (const acc of s.accounts) box.append(accountBlock(acc, m, msState, renderMicrosoft));
+  const signingIn = msState.busy && msState.busyLabel === 'signin';
+  const add = el('button', s.accounts.length ? 'btn ghost add-account' : 'btn ms-btn',
+    signingIn ? t('finishInBrowser') : s.accounts.length ? t('msAdd') : t('msSignIn'));
+  add.disabled = msState.busy;
+  add.addEventListener('click', () => act(() => m.signIn(), 'signin'));
+  box.append(add);
+  if (s.accounts.some((a) => !a.expired)) {
+    const links = el('div', 'row links');
+    const sync = el('button', 'link', msState.busyLabel === 'sync' && msState.busy ? t('syncing') : t('syncLists'));
+    sync.disabled = msState.busy;
+    sync.addEventListener('click', () => act(m.sync, 'sync'));
+    links.append(sync);
+    box.append(links);
+  }
+  if (msState.error) box.append(el('div', 'err', msState.error));
+}
+
 async function googleAction(fn, label = null) {
   gState.busy = true;
   gState.busyLabel = label;
@@ -458,8 +505,9 @@ function renderGoogle() {
 
 const selKey = (email, id) => `${email}\n${id}`;
 
-function accountBlock(acc) {
-  const g = window.widget.google;
+function accountBlock(acc, provider = window.widget.google, st = gState, rerender = renderGoogle) {
+  const g = provider;
+  const googleAction = (fn, label) => providerAction(st, rerender, fn, label);
   const block = el('div', 'acct');
 
   const row = el('div', 'row');
@@ -468,13 +516,13 @@ function accountBlock(acc) {
   row.append(name);
   if (acc.expired) {
     const again = el('button', 'btn small', t('signIn'));
-    again.disabled = gState.busy;
+    again.disabled = st.busy;
     again.addEventListener('click', () => googleAction(() => g.signIn(acc.email), 'signin'));
     row.append(again);
   }
   const out = el('button', 'btn small ghost', t('signOut'));
   out.title = t('disconnect', { email: acc.email });
-  out.disabled = gState.busy;
+  out.disabled = st.busy;
   out.addEventListener('click', () => googleAction(() => g.signOut(acc.email)));
   row.append(out);
   block.append(row);
@@ -488,8 +536,8 @@ function accountBlock(acc) {
     cb.dataset.email = acc.email;
     cb.value = c.id;
     const k = selKey(acc.email, c.id);
-    cb.checked = gState.selection.get(k) ?? c.enabled;
-    cb.addEventListener('change', () => gState.selection.set(k, cb.checked));
+    cb.checked = st.selection.get(k) ?? c.enabled;
+    cb.addEventListener('change', () => st.selection.set(k, cb.checked));
     const sw = el('span', 'swatch');
     sw.style.background = c.color;
     item.append(cb, sw, el('span', 'name', c.name));
@@ -518,6 +566,10 @@ async function openSettings() {
   $('clarity').value = clarityAtOpen;
   showClarity();
   gState.status = await window.widget.google.status();
+  msState.status = await window.widget.microsoft.status();
+  msState.error = null;
+  msState.selection = new Map();
+  renderMicrosoft();
   gState.error = null;
   gState.selection = new Map();
   renderGoogle();
@@ -572,6 +624,12 @@ $('btnSave').addEventListener('click', async () => {
     for (const acc of gState.status.accounts) selection[acc.email] = [];
     for (const cb of document.querySelectorAll('#googleBox .cal-item input:checked')) selection[cb.dataset.email]?.push(cb.value);
     await window.widget.google.setEnabled(selection);
+  }
+  if (msState.status?.accounts?.length) {
+    const selection = {};
+    for (const acc of msState.status.accounts) selection[acc.email] = [];
+    for (const cb of document.querySelectorAll('#msBox .cal-item input:checked')) selection[cb.dataset.email]?.push(cb.value);
+    await window.widget.microsoft.setEnabled(selection);
   }
   const lang = document.querySelector('input[name=lang]:checked')?.value || window.i18n.lang();
   await window.widget.setLang(lang);
@@ -629,6 +687,7 @@ window.i18n.onChange(() => {
   if (!$('settings').hidden) {
     showStep();
     renderGoogle();
+    renderMicrosoft();
   }
   render();
 });

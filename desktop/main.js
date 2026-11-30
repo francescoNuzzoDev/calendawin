@@ -4,6 +4,7 @@ const { execFile } = require('child_process');
 const fs = require('fs');
 const { fetchEvents } = require('./calendar');
 const { createGoogle } = require('./google');
+const { createMicrosoft } = require('./microsoft');
 const { isMeetingUrl } = require('./meeting');
 const { createWallpaperWatcher } = require('./wallpaper');
 const i18n = require('./i18n');
@@ -45,6 +46,7 @@ function saveConfig(cfg) {
 
 let config;
 let google;
+let microsoft;
 let settingsOpen = false;
 
 // Shared with the Widgets-board widget, which has no Google login of its own.
@@ -64,7 +66,7 @@ function writeEventsCache(res) {
 }
 
 async function fetchAll(force = false) {
-  const res = await fetchEvents(config.calendars, [google.fetchEvents], { force });
+  const res = await fetchEvents(config.calendars, [google.fetchEvents, microsoft.fetchEvents], { force });
   try {
     writeEventsCache(res);
   } catch (err) {
@@ -420,6 +422,25 @@ if (!app.requestSingleInstanceLock()) {
       getConfig: () => config,
       saveConfig: () => saveConfig(config),
     });
+    microsoft = createMicrosoft({
+      userDataDir: app.getPath('userData'),
+      getConfig: () => config,
+      saveConfig: () => saveConfig(config),
+    });
+    ipcMain.handle('ms-status', () => microsoft.status());
+    ipcMain.handle('ms-sign-in', async (_e, loginHint) => {
+      await microsoft.signIn(loginHint);
+      return microsoft.status();
+    });
+    ipcMain.handle('ms-sign-out', async (_e, email) => {
+      await microsoft.signOut(email);
+      return microsoft.status();
+    });
+    ipcMain.handle('ms-sync', async () => {
+      await microsoft.syncCalendars();
+      return microsoft.status();
+    });
+    ipcMain.handle('ms-set-enabled', (_e, selection) => microsoft.setEnabled(selection));
     ipcMain.handle('google-status', () => google.status());
     ipcMain.handle('google-import', async () => {
       const { canceled, filePaths } = await dialog.showOpenDialog(win, {
