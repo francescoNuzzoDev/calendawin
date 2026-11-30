@@ -12,6 +12,7 @@
   "license": "ISC",
   "dependencies": {
     "electron-updater": "^6.8.11",
+    "koffi": "^2.16.4",
     "node-ical": "^0.27.7"
   },
   "devDependencies": {
@@ -38,7 +39,11 @@
       "package.json",
       "reminders.js",
       "updater.js",
-      "assets/**/*"
+      "assets/**/*",
+      "desktop-keeper.js",
+      "!node_modules/koffi/build/koffi/{darwin,freebsd,linux,musl,openbsd}_*/**",
+      "!node_modules/koffi/build/koffi/win32_{arm64,ia32}/**",
+      "!node_modules/koffi/{src,vendor,doc}/**"
     ],
     "win": {
       "target": [

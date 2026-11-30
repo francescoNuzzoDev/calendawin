@@ -9,6 +9,7 @@ const { createWallpaperWatcher } = require('./wallpaper');
 const i18n = require('./i18n');
 const { createReminders } = require('./reminders');
 const { createUpdater } = require('./updater');
+const { createDesktopKeeper } = require('./desktop-keeper');
 
 const { t } = i18n;
 
@@ -476,6 +477,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     updater = createUpdater({ t, onReady: onUpdateReady });
     createTray();
+    createDesktopKeeper({ getWindow: () => win, isAlwaysOnTop: () => !!config.alwaysOnTop });
     setInterval(updateTrayTooltip, 60 * 1000);
 
     createWindow();
