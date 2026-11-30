@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, Tray, Notification, nativeImage, screen, powerMonitor, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, Tray, Notification, nativeImage, nativeTheme, screen, powerMonitor, dialog, shell } = require('electron');
 const path = require('path');
 const { execFile } = require('child_process');
 const fs = require('fs');
@@ -142,6 +142,12 @@ const currentTheme = () => {
   return THEMES.includes(config.theme) ? config.theme : 'clear';
 };
 
+// Colors: light or dark, or follow Windows ('auto')
+const COLOR_SCHEMES = ['auto', 'light', 'dark'];
+const colorScheme = () => (COLOR_SCHEMES.includes(config.colorScheme) ? config.colorScheme : 'auto');
+const colorsInfo = () => ({ scheme: colorScheme(), systemDark: nativeTheme.shouldUseDarkColors });
+const isLight = () => colorScheme() === 'light' || (colorScheme() === 'auto' && !nativeTheme.shouldUseDarkColors);
+
 // Where the window is on its display: the renderer aligns the wallpaper behind it
 function sendGeometry() {
   if (!win || win.isDestroyed()) return;
@@ -180,7 +186,7 @@ function createWindow() {
     frame: false,
     // A transparent window shows the windows behind it (no blur: Windows only blurs focused windows)
     transparent: clear,
-    backgroundColor: clear ? '#00000000' : '#18181e',
+    backgroundColor: clear ? '#00000000' : isLight() ? '#f6f6f9' : '#18181e',
     roundedCorners: !clear,
     hasShadow: !clear,
     resizable: false,
@@ -385,6 +391,13 @@ if (!app.requestSingleInstanceLock()) {
     });
     ipcMain.on('get-geometry', sendGeometry);
     ipcMain.handle('get-theme', () => currentTheme());
+    ipcMain.handle('get-colors', () => colorsInfo());
+    ipcMain.handle('set-color-scheme', (_e, scheme) => {
+      if (!COLOR_SCHEMES.includes(scheme)) return;
+      config.colorScheme = scheme;
+      saveConfig(config);
+    });
+    nativeTheme.on('updated', () => win?.webContents.send('colors', colorsInfo()));
     ipcMain.handle('get-clarity', () => (Number.isFinite(config.glassClarity) ? config.glassClarity : 85));
     ipcMain.handle('set-clarity', (_e, value) => {
       config.glassClarity = Math.min(100, Math.max(0, Math.round(Number(value) || 0)));

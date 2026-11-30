@@ -531,3 +531,106 @@ body.theme-clear { background: transparent; }
 }
 .theme-glass .details-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); }
 .theme-clear .details { border-radius: 12px; background: rgba(14, 14, 22, 0.86); }
+
+/* ===================== Light colors ===================== */
+body.light {
+  --bg: #f6f6f9;
+  --line: rgba(0, 0, 0, 0.09);
+  --fg: #1d1d24;
+  --muted: #5d5d6c;
+  --faint: #8c8c9a;
+  --accent: #3d6ee8;
+  --today: #e0466a;
+}
+.light .icon:hover,
+.light .day:hover,
+.light .ev:hover,
+.light .cal-item:hover { background: rgba(0, 0, 0, 0.06); }
+.light .agenda::-webkit-scrollbar-thumb,
+.light .settings-scroll::-webkit-scrollbar-thumb,
+.light .details-scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.18); }
+.light .day.today { color: #fff; }
+.light .day.today .dots i { background: #fff !important; }
+.light .ev.now { background: rgba(61, 110, 232, 0.1); }
+.light .settings,
+.light .details { background: #f6f6f9; }
+.light .settings textarea { background: rgba(0, 0, 0, 0.03); }
+.light .settings select { border-color: rgba(0, 0, 0, 0.12); background: rgba(0, 0, 0, 0.03); }
+.light .settings select option { background: #fff; }
+.light .btn,
+.light .join-full,
+.light .seg input:checked + span { color: #fff; }
+.light .btn.ghost { background: rgba(0, 0, 0, 0.06); color: var(--fg); }
+.light .seg { background: rgba(0, 0, 0, 0.05); }
+.light .join-chip,
+.light .join-icon { background: rgba(61, 110, 232, 0.12); }
+.light .join-chip:hover,
+.light .join-icon:hover { background: rgba(61, 110, 232, 0.22); }
+.light .btn.google-btn { background: #1d1d24; color: #fff; }
+.light .foot.error,
+.light .google .err { color: #c62f4c; }
+.light .settings .donate-link { color: #c94a6b; }
+.light .s-accepted .d-status { color: #23915a; }
+.light .s-declined .d-status { color: #c62f4c; }
+.light .s-tentative .d-status { color: #b07a10; }
+
+/* Glass themes with light colors: white frosted tint, dark text */
+body.theme-glass.light {
+  --fg: #15151c;
+  --muted: rgba(20, 20, 30, 0.74);
+  --faint: rgba(20, 20, 30, 0.52);
+  --line: rgba(0, 0, 0, 0.12);
+  --accent: #2f5fd6;
+  --today: #d6365c;
+  background: #e8e8ef;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.6), 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.theme-glass.light .backdrop { background-color: #e8e8ef; }
+.theme-glass.light .panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.08)),
+    rgba(250, 250, 255, var(--glass-tint, 0.15));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+}
+.theme-glass.light .next-card,
+.theme-glass.light .next-now,
+.theme-glass.light .cal-list,
+.theme-glass.light .seg {
+  background: rgba(255, 255, 255, calc(var(--glass-fill, 0.04) * 3 + 0.18));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.theme-glass.light .next-card.secondary { background: rgba(255, 255, 255, calc(var(--glass-fill, 0.04) * 2 + 0.1)); }
+.theme-glass.light .ev.now { background: rgba(47, 95, 214, 0.14); }
+.theme-glass.light .ev:hover,
+.theme-glass.light .day:hover,
+.theme-glass.light .icon:hover,
+.theme-glass.light .cal-item:hover { background: rgba(0, 0, 0, 0.07); }
+.theme-glass.light .day.selected:not(.today) { box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.5); }
+.theme-glass.light .group-title { background: rgba(255, 255, 255, 0.45); }
+.theme-glass.light .settings,
+.theme-glass.light .details { background: rgba(248, 248, 252, 0.55); }
+.theme-glass.light .btn.ghost,
+.theme-glass.light .join-chip,
+.theme-glass.light .join-icon {
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.theme-glass.light .join-chip:hover,
+.theme-glass.light .join-icon:hover,
+.theme-glass.light .btn.ghost:hover { background: rgba(0, 0, 0, 0.12); }
+.theme-glass.light .seg input:checked + span { background: #1d1d24; color: #fff; }
+.theme-glass.light .btn.google-btn { background: #1d1d24; color: #fff; }
+.theme-glass.light .link { color: #2f5fd6; }
+.theme-glass.light .settings textarea { background: rgba(255, 255, 255, 0.5); }
+.theme-glass.light .agenda::-webkit-scrollbar-thumb,
+.theme-glass.light .settings-scroll::-webkit-scrollbar-thumb,
+.theme-glass.light .details-scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.25); }
+.theme-glass.light .foot.error { color: #b8213f; }
+.theme-clear.light { text-shadow: 0 0 2px rgba(255, 255, 255, 0.9), 0 0 10px rgba(255, 255, 255, 0.6); }
+.theme-clear.light .settings,
+.theme-clear.light .details { background: rgba(248, 248, 252, 0.92); }
+.theme-clear.light .group-title { background: rgba(250, 250, 255, calc(0.35 + var(--glass-tint, 0.1))); }

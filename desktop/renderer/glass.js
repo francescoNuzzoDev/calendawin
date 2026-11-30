@@ -9,7 +9,7 @@
 
   const backdrop = document.getElementById('backdrop');
   const lensMap = document.getElementById('lensMap');
-  const glass = { theme: 'clear', wallpaper: null, geometry: null, lensSize: '', clarity: 0.85, brightness: 0 };
+  const glass = { theme: 'clear', wallpaper: null, geometry: null, lensSize: '', clarity: 0.85, brightness: 0, scheme: 'auto', systemDark: true, light: false };
   const lensBlur = document.getElementById('lensBlur');
 
   async function loadWallpaper() {
@@ -164,9 +164,15 @@
   function applyTint() {
     const fog = 1 - glass.clarity;
     // Transparent: what is behind is unknown (any window), so a fixed tint from the slider
-    const tint = glass.theme === 'clear'
-      ? 0.04 + 0.6 * fog
-      : fog * (0.28 + 0.32 * glass.brightness) + 0.04 * glass.brightness;
+    // Light colors: a white tint, so a dark wallpaper is what needs more of it
+    const contrast = glass.light ? 1 - glass.brightness : glass.brightness;
+    let tint;
+    if (glass.light) {
+      // Dark text needs a lot of white behind it, whatever is under the window
+      tint = glass.theme === 'clear' ? 0.45 + 0.45 * fog : 0.42 + 0.4 * fog + 0.15 * contrast;
+    } else {
+      tint = glass.theme === 'clear' ? 0.04 + 0.6 * fog : fog * (0.28 + 0.32 * contrast) + 0.04 * contrast;
+    }
     document.body.style.setProperty('--glass-tint', tint.toFixed(3));
   }
 
@@ -198,7 +204,23 @@
     if (glass.theme === 'frosted') loadWallpaper().catch((err) => console.error('wallpaper', err));
   });
 
+  function applyColors() {
+    glass.light = glass.scheme === 'light' || (glass.scheme === 'auto' && !glass.systemDark);
+    document.body.classList.toggle('light', glass.light);
+    document.documentElement.classList.toggle('light', glass.light);
+    applyTint();
+  }
+  window.widget.onColors((c) => {
+    glass.systemDark = c.systemDark;
+    applyColors();
+  });
+
   window.glassTheme = {
+    setColorScheme: (scheme) => {
+      glass.scheme = scheme;
+      applyColors();
+    },
+    colorScheme: () => glass.scheme,
     apply: applyTheme,
     current: () => glass.theme,
     setClarity,
@@ -206,4 +228,9 @@
   };
   window.widget.getClarity().then(setClarity);
   window.widget.getTheme().then(applyTheme);
+  window.widget.getColors().then((c) => {
+    glass.scheme = c.scheme;
+    glass.systemDark = c.systemDark;
+    applyColors();
+  });
 })();

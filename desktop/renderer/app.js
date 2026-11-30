@@ -512,6 +512,8 @@ async function openSettings() {
   langAtOpen = window.i18n.lang();
   for (const r of document.querySelectorAll('input[name=lang]')) r.checked = r.value === langAtOpen;
   themeAtOpen = window.glassTheme.current();
+  colorsAtOpen = window.glassTheme.colorScheme();
+  for (const r of document.querySelectorAll('input[name=colors]')) r.checked = r.value === colorsAtOpen;
   clarityAtOpen = window.glassTheme.clarity();
   $('clarity').value = clarityAtOpen;
   showClarity();
@@ -574,6 +576,9 @@ $('btnSave').addEventListener('click', async () => {
   const lang = document.querySelector('input[name=lang]:checked')?.value || window.i18n.lang();
   await window.widget.setLang(lang);
   langAtOpen = lang;
+  const colors = document.querySelector('input[name=colors]:checked')?.value || 'auto';
+  await window.widget.setColorScheme(colors);
+  colorsAtOpen = colors;
   await window.widget.setClarity(Number($('clarity').value));
   clarityAtOpen = Number($('clarity').value);
   if (setup.on) {
@@ -600,6 +605,7 @@ $('btnCancel').addEventListener('click', () => {
   // Undo the live previews
   window.glassTheme.setClarity(clarityAtOpen);
   window.glassTheme.apply(themeAtOpen);
+  window.glassTheme.setColorScheme(colorsAtOpen);
   window.i18n.set(langAtOpen);
   closeSettings();
 });
@@ -607,6 +613,10 @@ $('btnCancel').addEventListener('click', () => {
 let clarityAtOpen = 85;
 let langAtOpen = window.i18n.lang();
 let themeAtOpen = 'clear';
+let colorsAtOpen = 'auto';
+for (const r of document.querySelectorAll('input[name=colors]')) {
+  r.addEventListener('change', () => window.glassTheme.setColorScheme(r.value)); // live preview
+}
 for (const r of document.querySelectorAll('input[name=lang]')) {
   r.addEventListener('change', () => window.i18n.set(r.value));
 }
