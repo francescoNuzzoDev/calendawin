@@ -13,7 +13,8 @@
   <a href="https://github.com/francescoNuzzoDev/calendawin/releases/latest"><b>⬇ Download for Windows</b></a> ·
   <a href="https://calendawin.theblackmesa.xyz">Website</a> ·
   <a href="https://calendawin.theblackmesa.xyz/en/privacy/">Privacy</a> ·
-  <a href="#italiano">Italiano</a>
+  <a href="#italiano">Italiano</a> ·
+  <a href="https://paypal.me/Tcheat">♥ Donate</a>
 </p>
 
 ![CalendaWin on the desktop: month view, agenda and the compact "next event" view](img/readme-hero.png)
@@ -46,6 +47,10 @@ Requires Windows 10 (version 2004) or Windows 11.
 
 CalendaWin only asks Google for **read-only** access to your calendar and has **no server**: your events go straight from Google to your PC and stay there. The sign-in token is encrypted with your Windows credentials. No ads, no tracking. [Full privacy policy](https://calendawin.theblackmesa.xyz/en/privacy/).
 
+## Support CalendaWin
+
+CalendaWin is free and ad-free. If you find it useful, you can [**buy me a coffee on PayPal ♥**](https://paypal.me/Tcheat).
+
 ## Questions and feedback
 
 Open an [issue](https://github.com/francescoNuzzoDev/calendawin/issues) or write to francesco.nuzzo.dev@gmail.com.
@@ -65,6 +70,8 @@ Open an [issue](https://github.com/francescoNuzzoDev/calendawin/issues) or write
 - **Italiano e inglese**.
 
 **Installazione:** scarica **`CalendaWin-Setup-x.y.z.exe`** dall'[ultima versione](https://github.com/francescoNuzzoDev/calendawin/releases/latest) e aprilo. Se compare SmartScreen: **Ulteriori informazioni → Esegui comunque**. Al primo avvio scegli lingua e tema, poi **Accedi con Google**.
+
+**Ti piace?** CalendaWin è gratuito e senza pubblicità: puoi [**offrirmi un caffè con PayPal ♥**](https://paypal.me/Tcheat).
 
 **Privacy:** accesso al calendario in sola lettura, nessun server, dati solo sul tuo PC. [Informativa completa](https://calendawin.theblackmesa.xyz/privacy/).
 

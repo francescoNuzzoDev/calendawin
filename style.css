@@ -126,3 +126,9 @@ footer a:hover { color: var(--fg); }
   .btn { transition: none; }
   .btn:hover { transform: none; }
 }
+
+/* Donations */
+.support { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
+.support .section-lead { margin-bottom: 0; }
+.btn.donate { background: #f39ab0; color: #2a0f17; }
+.btn.donate:hover { background: #f7b3c4; }
