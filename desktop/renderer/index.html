@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: blob:">
+  <title>CalendaWin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Liquid Glass: the desktop wallpaper behind the window, refracted at the edges and blurred -->
+  <svg class="defs" aria-hidden="true" width="0" height="0">
+    <filter id="liquid" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage id="lensMap" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map" />
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="110" xChannelSelector="R" yChannelSelector="G" result="bent" />
+      <feGaussianBlur id="lensBlur" in="bent" stdDeviation="2" result="soft" />
+      <feColorMatrix in="soft" type="saturate" values="1.35" />
+    </filter>
+  </svg>
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="panel" id="panel">
+    <header class="head">
+      <div class="today">
+        <div class="today-num" id="todayNum"></div>
+        <div>
+          <div class="today-wd" id="todayWd"></div>
+          <div class="today-my" id="todayMy"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="icon" id="btnRefresh" data-i18n-title="refresh" data-i18n-aria="refresh">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
+        <button class="icon" id="btnSettings" data-i18n-title="settings" data-i18n-aria="settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="month">
+      <div class="month-nav">
+        <button class="icon small" id="prevMonth" data-i18n-aria="prevMonth"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span id="monthLabel"></span>
+        <button class="icon small" id="nextMonth" data-i18n-aria="nextMonth"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="next" id="next"></section>
+
+    <section class="agenda" id="agenda"></section>
+
+    <footer class="foot" id="foot"></footer>
+
+    <div class="details" id="details" hidden>
+      <div class="details-top">
+        <button class="icon" id="btnDetailsBack" data-i18n-title="back" data-i18n-aria="back">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <span data-i18n="eventDetails"></span>
+      </div>
+      <div class="details-scroll" id="detailsBody"></div>
+      <div class="details-actions">
+        <button class="btn ghost" id="btnOpenGoogle" data-i18n="openInGoogle" hidden></button>
+      </div>
+    </div>
+
+    <div class="settings" id="settings" hidden>
+      <div class="settings-scroll">
+        <h2 id="settingsTitle" data-i18n="settings"></h2>
+        <p class="setup-step" id="setupStep"></p>
+        <div class="field" data-step="1">
+          <div class="label" data-i18n="language"></div>
+          <div class="seg" role="radiogroup" data-i18n-aria="language">
+            <label><input type="radio" name="lang" value="it"><span>Italiano</span></label>
+            <label><input type="radio" name="lang" value="en"><span>English</span></label>
+          </div>
+        </div>
+        <div class="field" data-step="1">
+          <div class="label" data-i18n="theme"></div>
+          <div class="seg" role="radiogroup" data-i18n-aria="theme">
+            <label><input type="radio" name="theme" value="clear"><span data-i18n="themeClear"></span></label>
+            <label><input type="radio" name="theme" value="frosted"><span data-i18n="themeFrosted"></span></label>
+            <label><input type="radio" name="theme" value="dark"><span data-i18n="themeDark"></span></label>
+          </div>
+        </div>
+        <div class="field" id="clarityField" data-step="1">
+          <div class="label clarity-label"><span data-i18n="clarity"></span> <span id="clarityValue"></span></div>
+          <input type="range" id="clarity" min="0" max="100" step="1" data-i18n-aria="clarity">
+        </div>
+        <div class="field" data-step="1">
+          <div class="label" data-i18n="view"></div>
+          <div class="seg" role="radiogroup" data-i18n-aria="view">
+            <label><input type="radio" name="view" value="full"><span data-i18n="viewFull"></span></label>
+            <label><input type="radio" name="view" value="next"><span data-i18n="viewNext"></span></label>
+          </div>
+        </div>
+        <div class="field" data-step="1">
+          <label class="label" for="reminder" data-i18n="reminders"></label>
+          <select id="reminder">
+            <option value="0" data-i18n="reminderOff"></option>
+            <option value="1" data-i18n="reminder1"></option>
+            <option value="5" data-i18n="reminder5"></option>
+            <option value="10" data-i18n="reminder10"></option>
+            <option value="15" data-i18n="reminder15"></option>
+            <option value="30" data-i18n="reminder30"></option>
+          </select>
+        </div>
+
+        <div class="label" data-step="2" data-i18n="googleAccounts"></div>
+        <div class="google" id="googleBox" data-step="2"></div>
+
+        <details class="ical" id="icalBox" data-step="2">
+          <summary><span data-i18n="icalLinks"></span> <span class="muted" data-i18n="icalAlt"></span></summary>
+          <p class="hint" data-i18n-html="icalHint"></p>
+          <textarea id="urls" spellcheck="false" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"></textarea>
+        </details>
+        <div class="about-row">
+          <button class="link" id="btnAbout" data-i18n="about"></button>
+          <button class="link donate-link" id="btnDonate" data-i18n="support"></button>
+        </div>
+      </div>
+      <div class="settings-actions">
+        <button class="btn ghost" id="btnCancel" data-i18n="cancel"></button>
+        <button class="btn ghost" id="btnBack" data-i18n="back" hidden></button>
+        <button class="btn" id="btnNext" data-i18n="next" hidden></button>
+        <button class="btn" id="btnSave" data-i18n="save"></button>
+      </div>
+    </div>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="glass.js"></script>
+  <script src="app.js"></script>
+  <script src="details.js"></script>
+</body>
+</html>

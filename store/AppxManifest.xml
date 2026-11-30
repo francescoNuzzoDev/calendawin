@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Microsoft Store package: the desktop app (app\) and the Widgets board provider (widget\).
+     build-store.ps1 fills in Identity and PublisherDisplayName from identity.json. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 uap5 com rescap">
+
+  <Identity Name="" Publisher="" Version="1.0.0.0" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>CalendaWin</DisplayName>
+    <PublisherDisplayName></PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+    <PackageDependency Name="Microsoft.WindowsAppRuntime.1.8" MinVersion="8000.0.0.0"
+      Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="it-IT" />
+  </Resources>
+
+  <Applications>
+    <Application Id="CalendaWin" Executable="app\CalendaWin.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="CalendaWin"
+        Description="ms-resource:AppDescription"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- "Start with Windows": off until the user turns it on (right-click menu) -->
+        <uap5:Extension Category="windows.startupTask" Executable="app\CalendaWin.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask TaskId="CalendaWinStartup" Enabled="false" DisplayName="CalendaWin" />
+        </uap5:Extension>
+
+        <!-- calendawin://settings: the widget's "Open CalendaWin" button -->
+        <uap:Extension Category="windows.protocol" Executable="app\CalendaWin.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap:Protocol Name="calendawin">
+            <uap:DisplayName>CalendaWin</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="widget\CalendaWin.Widget.exe" Arguments="-RegisterProcessAsComServer" DisplayName="CalendaWin Widget Provider">
+              <com:Class Id="6F3B2C1D-8A4E-4B7F-9C2D-5E1A7B3C9D42" DisplayName="CalendaWin Widget Provider" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.windows.widgets" DisplayName="CalendaWin" Id="CalendaWinProvider" PublicFolder="Public">
+            <uap3:Properties>
+              <WidgetProvider>
+                <ProviderIcons>
+                  <Icon Path="Assets\WidgetIcon.png" />
+                </ProviderIcons>
+                <Activation>
+                  <CreateInstance ClassId="6F3B2C1D-8A4E-4B7F-9C2D-5E1A7B3C9D42" />
+                </Activation>
+                <Definitions>
+                  <Definition Id="CalendaWin_Agenda"
+                    DisplayName="CalendaWin"
+                    Description="ms-resource:WidgetDescription"
+                    AllowMultiple="true"
+                    IsCustomizable="true">
+                    <Capabilities>
+                      <Capability><Size Name="small" /></Capability>
+                      <Capability><Size Name="medium" /></Capability>
+                      <Capability><Size Name="large" /></Capability>
+                    </Capabilities>
+                    <ThemeResources>
+                      <Icons>
+                        <Icon Path="Assets\WidgetIcon.png" />
+                      </Icons>
+                      <Screenshots>
+                        <Screenshot Path="Assets\Screenshot.png" DisplayAltText="ms-resource:WidgetScreenshot" />
+                      </Screenshots>
+                      <DarkMode />
+                      <LightMode />
+                    </ThemeResources>
+                  </Definition>
+                </Definitions>
+              </WidgetProvider>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

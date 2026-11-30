@@ -1,0 +1,78 @@
+{
+  "name": "calendawin",
+  "version": "1.2.0",
+  "description": "CalendaWin â€“ widget Google Calendar per Windows 11",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "keywords": [],
+  "author": "CalendaWin",
+  "license": "ISC",
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "node-ical": "^0.27.7"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "local.calendawin",
+    "productName": "CalendaWin",
+    "directories": {
+      "output": "../dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "oauth-client.json",
+      "i18n.js",
+      "preload.js",
+      "calendar.js",
+      "google.js",
+      "meeting.js",
+      "wallpaper.js",
+      "renderer/**/*",
+      "package.json",
+      "reminders.js",
+      "updater.js",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CalendaWin",
+      "artifactName": "CalendaWin-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "CalendaWin-Portable-${version}.exe"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "francescoNuzzoDev",
+      "repo": "calendawin",
+      "releaseType": "release"
+    }
+  }
+}

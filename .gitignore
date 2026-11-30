@@ -1,0 +1,8 @@
+node_modules/
+dist/
+widget/bin/
+widget/obj/
+desktop/oauth-client.json
+store/bin/
+site/
+*.log
