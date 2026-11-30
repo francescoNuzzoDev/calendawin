@@ -11,7 +11,7 @@ contextBridge.exposeInMainWorld('widget', {
   getView: () => ipcRenderer.invoke('get-view'),
   setView: (view) => ipcRenderer.invoke('set-view', view),
   onView: (cb) => ipcRenderer.on('view', (_e, view) => cb(view)),
-  fetchEvents: () => ipcRenderer.invoke('fetch-events'),
+  fetchEvents: (force) => ipcRenderer.invoke('fetch-events', force),
   settingsOpen: (open) => ipcRenderer.send('settings-open', open),
   google: {
     status: () => ipcRenderer.invoke('google-status'),

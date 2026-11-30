@@ -63,8 +63,8 @@ function writeEventsCache(res) {
   fs.renameSync(file + '.tmp', file);
 }
 
-async function fetchAll() {
-  const res = await fetchEvents(config.calendars, [google.fetchEvents]);
+async function fetchAll(force = false) {
+  const res = await fetchEvents(config.calendars, [google.fetchEvents], { force });
   try {
     writeEventsCache(res);
   } catch (err) {
@@ -413,7 +413,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     screen.on('display-metrics-changed', sendGeometry);
     ipcMain.handle('set-view', (_e, view) => setView(view));
-    ipcMain.handle('fetch-events', () => fetchAll());
+    ipcMain.handle('fetch-events', (_e, force) => fetchAll(!!force));
 
     google = createGoogle({
       userDataDir: app.getPath('userData'),

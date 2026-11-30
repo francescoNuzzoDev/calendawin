@@ -1,4 +1,4 @@
-const REFRESH_MS = 10 * 60 * 1000;
+const REFRESH_MS = 2 * 60 * 1000; // cheap: only changed calendars are downloaded again
 const AGENDA_DAYS = 14;
 
 const $ = (id) => document.getElementById(id);
@@ -75,7 +75,7 @@ function indexEvents(raw) {
   state.byDay = byDay;
 }
 
-async function refresh() {
+async function refresh(force = false) {
   const [urls, g] = await Promise.all([window.widget.getCalendars(), window.widget.google.status()]);
   state.hasCalendars = urls.length > 0 || g.accounts.some((acc) => acc.calendars.some((c) => c.enabled));
   if (!state.hasCalendars) {
@@ -87,7 +87,7 @@ async function refresh() {
   state.loading = true;
   $('btnRefresh').classList.add('spinning');
   try {
-    const res = await window.widget.fetchEvents();
+    const res = await window.widget.fetchEvents(force === true);
     indexEvents(res.events);
     state.error = res.errors.length ? res.errors.join(' · ') : null;
     state.updatedAt = new Date(res.updatedAt);
@@ -645,7 +645,7 @@ for (const r of document.querySelectorAll('input[name=theme]')) r.addEventListen
 $('btnSettings').addEventListener('click', openSettings);
 $('btnAbout').addEventListener('click', () => window.widget.showAbout());
 $('btnDonate').addEventListener('click', () => window.widget.openDonate());
-$('btnRefresh').addEventListener('click', refresh);
+$('btnRefresh').addEventListener('click', () => refresh(true));
 $('prevMonth').addEventListener('click', () => {
   state.viewMonth = new Date(state.viewMonth.getFullYear(), state.viewMonth.getMonth() - 1, 1);
   render();
@@ -668,7 +668,7 @@ document.addEventListener('contextmenu', (e) => {
   window.widget.contextMenu();
 });
 
-window.widget.onRefresh(refresh);
+window.widget.onRefresh(() => refresh(true));
 window.widget.onOpenSettings(openSettings);
 window.widget.onView((view) => {
   state.view = view;

@@ -16,6 +16,9 @@ const API = 'https://www.googleapis.com/calendar/v3';
 const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
 const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_DESCRIPTION = 8000;
+// Light check every refresh ("anything changed since?"); full download at least this often
+const FULL_REFRESH_MS = 30 * 60 * 1000;
+const CLOCK_MARGIN_MS = 2 * 60 * 1000; // our clock and Google's may differ a little
 const MAX_ATTENDEES = 50;
 
 // CalendaWin's own OAuth client ("Desktop app"), shipped with the app. For installed apps Google
@@ -38,6 +41,7 @@ class AuthExpiredError extends Error {}
 function createGoogle({ userDataDir, getConfig, saveConfig }) {
   const tokensFile = path.join(userDataDir, 'google-tokens.bin');
   const access = new Map(); // email -> { token, expiresAt }
+  const cache = new Map(); // "email|calendarId" -> { events, fetchedAt, window }
 
   // Config shape: google = { clientId?, clientSecret? (own client, else the built-in one), accounts: [{ email, calendars: [{ id, name, color, primary, enabled }] }] }
   const g = () => {
@@ -87,6 +91,7 @@ function createGoogle({ userDataDir, getConfig, saveConfig }) {
       console.error('google tokens', err);
     }
     access.clear();
+    cache.clear();
     for (const acc of accounts()) acc.expired = true;
     saveConfig();
   }
@@ -377,7 +382,33 @@ function createGoogle({ userDataDir, getConfig, saveConfig }) {
   }
 
   /** Events of the enabled calendars of all accounts. Returns { events, errors }. */
-  async function fetchEvents(from, to) {
+  /** True when an event of the calendar was added, changed or deleted after `since` (ms). */
+  async function changedSince(email, cal, since) {
+    const token = await accessToken(email);
+    const q = new URLSearchParams({
+      updatedMin: new Date(since - CLOCK_MARGIN_MS).toISOString(),
+      showDeleted: 'true',
+      maxResults: '1',
+      fields: 'items(id)',
+    });
+    const page = await api(token, `/calendars/${encodeURIComponent(cal.id)}/events?${q}`);
+    return (page.items || []).length > 0;
+  }
+
+  async function calendarEvents(email, cal, from, to, force) {
+    const k = `${email}|${cal.id}`;
+    const hit = cache.get(k);
+    const window = `${from.toISOString()}/${to.toISOString()}`;
+    const now = Date.now();
+    if (!force && hit && hit.window === window && now - hit.fetchedAt < FULL_REFRESH_MS && !(await changedSince(email, cal, hit.fetchedAt))) {
+      return hit.events;
+    }
+    const events = await fetchCalendarEvents(email, cal, from, to);
+    cache.set(k, { events, fetchedAt: now, window });
+    return events;
+  }
+
+  async function fetchEvents(from, to, { force = false } = {}) {
     if (!hasClient()) return { events: [], errors: [] };
 
     // A calendar shared between two connected accounts is fetched once
@@ -398,7 +429,7 @@ function createGoogle({ userDataDir, getConfig, saveConfig }) {
       }
     }
 
-    const results = await Promise.allSettled(jobs.map(({ acc, cal }) => fetchCalendarEvents(acc.email, cal, from, to)));
+    const results = await Promise.allSettled(jobs.map(({ acc, cal }) => calendarEvents(acc.email, cal, from, to, force)));
     const events = [];
     const expired = new Set();
     results.forEach((r, i) => {
