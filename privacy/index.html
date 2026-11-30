@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informativa sulla privacy – CalendaWin</title>
+  <meta name="description" content="Come CalendaWin usa i dati di Google Calendar: sola lettura, solo sul tuo PC, nessun server.">
+  <link rel="icon" href="/img/icon.png">
+  <link rel="alternate" hreflang="en" href="https://calendawin.theblackmesa.xyz/en/privacy/">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/img/icon.png" alt="" width="28" height="28">CalendaWin</a>
+      <nav aria-label="Principale">
+        <a href="/">Home</a>
+        <a href="/privacy/" aria-current="page">Privacy</a>
+        <a href="/en/privacy/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="doc">
+    <h1>Informativa sulla privacy</h1>
+    <p class="updated">Ultimo aggiornamento: 30 novembre 2026</p>
+
+    <p class="note">In breve: CalendaWin legge il tuo Google Calendar <strong>solo per mostrartelo sul tuo PC</strong>. Non ha server, non invia i tuoi dati a nessuno e lo sviluppatore non può vederli.</p>
+
+    <h2>Chi siamo</h2>
+    <p>CalendaWin è un’app gratuita per Windows che mostra gli eventi di Google Calendar sul desktop e nel pannello Widget. Per domande sulla privacy scrivi a <a href="mailto:francesco.nuzzo.dev@gmail.com">francesco.nuzzo.dev@gmail.com</a>.</p>
+
+    <h2>Quali dati usa</h2>
+    <p>Quando accedi con Google, CalendaWin chiede un solo permesso: <code>calendar.readonly</code>, cioè la <strong>lettura</strong> dei tuoi calendari. Non può creare, modificare o cancellare eventi.</p>
+    <table>
+      <thead><tr><th>Dato</th><th>A cosa serve</th></tr></thead>
+      <tbody>
+        <tr><td>Elenco dei calendari (nome, colore)</td><td>Farti scegliere quali calendari mostrare e colorarli come su Google.</td></tr>
+        <tr><td>Eventi: titolo, data e ora, luogo</td><td>Mostrarli nel mese, nell’agenda e nella vista “prossimo evento”.</td></tr>
+        <tr><td>Link della videochiamata e descrizione dell’evento</td><td>Trovare il link di Google Meet, Zoom o Teams per il pulsante “Partecipa”. La descrizione viene letta e non viene salvata.</td></tr>
+        <tr><td>La tua risposta all’invito</td><td>Nascondere gli inviti che hai rifiutato.</td></tr>
+        <tr><td>Indirizzo email dell’account</td><td>Distinguere gli account collegati (lo ricava dal calendario principale).</td></tr>
+      </tbody>
+    </table>
+    <p>Se usi i link iCal invece dell’accesso Google, CalendaWin scarica quei calendari dagli indirizzi che inserisci e ne usa gli stessi dati.</p>
+
+    <h2>Dove restano i dati</h2>
+    <ul>
+      <li>Tutto resta <strong>sul tuo PC</strong>, nella cartella <code>%APPDATA%\CalendaWin</code>: impostazioni, elenco dei calendari e una copia degli eventi dei prossimi giorni, usata dal widget del pannello Widget.</li>
+      <li>Il token di accesso a Google è <strong>cifrato con le credenziali di Windows</strong> (DPAPI) e può essere letto solo dal tuo utente Windows.</li>
+      <li>L’app comunica solo con i server di Google (accesso e Google Calendar API) e, se li hai inseriti, con gli indirizzi dei link iCal.</li>
+    </ul>
+
+    <h2>Cosa non facciamo</h2>
+    <ul>
+      <li>Non abbiamo server: i tuoi dati non vengono mai inviati allo sviluppatore né a terzi.</li>
+      <li>Nessuna pubblicità, nessuna profilazione, nessuna statistica d’uso o tracciamento.</li>
+      <li>Non vendiamo e non trasferiamo i tuoi dati, e non li usiamo per addestrare modelli di intelligenza artificiale.</li>
+    </ul>
+
+    <h2>Uso limitato dei dati di Google</h2>
+    <p>L’uso e il trasferimento a qualsiasi altra app delle informazioni ricevute dalle API di Google da parte di CalendaWin rispettano le <a href="https://developers.google.com/terms/api-services-user-data-policy">Norme sui dati utente dei servizi API di Google</a>, inclusi i requisiti di Uso limitato (Limited Use).</p>
+
+    <h2>Come cancellare i dati</h2>
+    <ul>
+      <li><strong>Esci</strong> da un account in ⚙ Impostazioni: il token viene cancellato dal PC e l’accesso viene revocato anche su Google.</li>
+      <li>Puoi revocare l’accesso anche da <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+      <li>Disinstallando CalendaWin ed eliminando la cartella <code>%APPDATA%\CalendaWin</code> non resta nessun dato.</li>
+    </ul>
+
+    <h2>Minori</h2>
+    <p>CalendaWin non è rivolta in modo specifico ai minori e non raccoglie consapevolmente dati che li riguardano.</p>
+
+    <h2>Modifiche</h2>
+    <p>Se questa informativa cambia, la nuova versione sarà pubblicata su questa pagina con la data di aggiornamento.</p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 CalendaWin</span>
+      <nav aria-label="Piè di pagina">
+        <a href="/">Home</a>
+        <a href="/en/privacy/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
