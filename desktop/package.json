@@ -1,6 +1,6 @@
 {
   "name": "calendawin",
-  "version": "1.3.0-beta.1",
+  "version": "1.3.0-beta.2",
   "description": "CalendaWin â€“ widget Google Calendar per Windows 11",
   "main": "main.js",
   "scripts": {
