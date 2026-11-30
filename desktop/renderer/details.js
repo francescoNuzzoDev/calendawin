@@ -1,5 +1,5 @@
 // Event details panel: opens when an event is clicked (agenda, next event, event in progress).
-// Uses helpers from app.js (el, t, fmt, key, fromKey, addDays, joinButton, displayLocation).
+// Uses helpers from common.js. Each page sets detailsHooks for what happens around it.
 
 const PIN_ICON = '<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
 const PEOPLE_ICON = '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M16 5a3.2 3.2 0 0 1 0 6.2M21 19.5a6 6 0 0 0-3.5-5.4"/></svg>';
@@ -7,6 +7,7 @@ const TEXT_ICON = '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h10"/><
 const MAX_SHOWN_ATTENDEES = 8;
 
 let detailsOpen = false;
+const detailsHooks = { onOpen() {}, onClose() {} };
 
 function openDetails(ev) {
   const box = $('detailsBody');
@@ -74,7 +75,7 @@ function openDetails(ev) {
   $('btnOpenGoogle').hidden = !ev.link;
   $('btnOpenGoogle').onclick = () => window.widget.openLink(ev.link);
 
-  if (!detailsOpen) window.widget.settingsOpen(true); // full height, also in the compact view
+  if (!detailsOpen) detailsHooks.onOpen();
   detailsOpen = true;
   $('details').hidden = false;
   $('details').querySelector('.details-scroll').scrollTop = 0;
@@ -85,9 +86,7 @@ function closeDetails() {
   if (!detailsOpen) return;
   detailsOpen = false;
   $('details').hidden = true;
-  window.widget.settingsOpen(false);
-  lastFit = 0;
-  render();
+  detailsHooks.onClose();
 }
 
 function detailRow(icon) {

@@ -12,6 +12,13 @@ contextBridge.exposeInMainWorld('widget', {
   setView: (view) => ipcRenderer.invoke('set-view', view),
   onView: (cb) => ipcRenderer.on('view', (_e, view) => cb(view)),
   fetchEvents: (force) => ipcRenderer.invoke('fetch-events', force),
+  lastEvents: () => ipcRenderer.invoke('last-events'),
+  onEvents: (cb) => ipcRenderer.on('events', (_e, res) => cb(res)),
+  onLang: (cb) => ipcRenderer.on('lang', (_e, lang) => cb(lang)),
+  openBig: () => ipcRenderer.send('open-big'),
+  toggleFullscreen: () => ipcRenderer.send('toggle-fullscreen'),
+  resizeWidget: (size) => ipcRenderer.send('resize-widget', size),
+  resetWidgetSize: () => ipcRenderer.send('reset-widget-size'),
   settingsOpen: (open) => ipcRenderer.send('settings-open', open),
   google: {
     status: () => ipcRenderer.invoke('google-status'),

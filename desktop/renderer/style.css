@@ -640,3 +640,22 @@ body.theme-glass.light {
 .light .btn.ms-btn { background: #fff; color: #1d1d24; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
 .theme-glass .btn.ms-btn { background: rgba(255, 255, 255, 0.16); color: var(--fg); }
 #msTitle[hidden], #msBox[hidden] { display: none; }
+
+/* Resize grip (bottom-right corner) */
+.resize-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  z-index: 6;
+  cursor: nwse-resize;
+  -webkit-app-region: no-drag;
+  background:
+    linear-gradient(135deg, transparent 0 55%, var(--faint) 55% 62%, transparent 62% 72%, var(--faint) 72% 79%, transparent 79%);
+  opacity: 0.5;
+}
+.resize-grip:hover { opacity: 1; }
+
+/* The header also has a .today class (flex): keep the day number centered */
+.day.today { display: block; }

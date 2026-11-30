@@ -18,6 +18,12 @@ const COLORS = ['#7aa2f7', '#f7768e', '#9ece6a', '#e0af68', '#bb9af7', '#2ac3de'
 const WIDTH = 330;
 const HEIGHTS = { full: 580, next: 200 };
 const VIEWS = Object.keys(HEIGHTS);
+// The widget can be resized from its corner grip (also when the window is transparent)
+const SIZE_LIMITS = { minW: 300, maxW: 720, minH: 420, maxH: 1600 };
+const clamp = (v, lo, hi) => Math.round(Math.min(Math.max(v, lo), hi));
+const widgetWidth = () => clamp(config.size?.width || WIDTH, SIZE_LIMITS.minW, SIZE_LIMITS.maxW);
+const fullHeight = () => clamp(config.size?.height || HEIGHTS.full, SIZE_LIMITS.minH, SIZE_LIMITS.maxH);
+const viewHeight = (view) => (view === 'full' ? fullHeight() : HEIGHTS.next);
 
 let win;
 const configPath = () => path.join(app.getPath('userData'), 'config.json');
@@ -73,6 +79,8 @@ async function fetchAll(force = false) {
     console.error('events cache', err);
   }
   lastEvents = res.events;
+  lastResult = res;
+  if (bigWin && !bigWin.isDestroyed()) bigWin.webContents.send('events', res);
   reminders?.update(lastEvents);
   updateTrayTooltip();
   return res;
@@ -133,7 +141,7 @@ function setView(view) {
   config.view = view;
   saveConfig(config);
   if (!win) return;
-  setHeight(HEIGHTS[view]);
+  setHeight(viewHeight(view));
   win.webContents.send('view', view);
 }
 
@@ -163,13 +171,13 @@ function setHeight(height) {
   const [x, y] = win.getPosition();
   // Size changes are refused while the window is not resizable
   win.setResizable(true);
-  win.setBounds({ x, y, width: WIDTH, height });
+  win.setBounds({ x, y, width: win.getSize()[0], height });
   win.setResizable(false);
 }
 
 function defaultPosition() {
   const { workArea } = screen.getPrimaryDisplay();
-  return { x: workArea.x + workArea.width - WIDTH - 24, y: workArea.y + 24 };
+  return { x: workArea.x + workArea.width - widgetWidth() - 24, y: workArea.y + 24 };
 }
 
 function positionIsVisible(pos) {
@@ -181,8 +189,8 @@ function createWindow() {
   const pos = config.position && positionIsVisible(config.position) ? config.position : defaultPosition();
   const clear = currentTheme() === 'clear';
   win = new BrowserWindow({
-    width: WIDTH,
-    height: HEIGHTS[currentView()],
+    width: widgetWidth(),
+    height: viewHeight(currentView()),
     x: pos.x,
     y: pos.y,
     frame: false,
@@ -216,6 +224,56 @@ function createWindow() {
       config.position = { x, y };
       saveConfig(config);
     }, 300);
+  });
+}
+
+// Big calendar: a normal window (maximize, snap, F11 for full screen) with the whole month
+let bigWin = null;
+let lastResult = null;
+
+function openBigCalendar() {
+  if (bigWin && !bigWin.isDestroyed()) {
+    if (bigWin.isMinimized()) bigWin.restore();
+    bigWin.show();
+    bigWin.focus();
+    return;
+  }
+  const b = config.bigBounds || {};
+  bigWin = new BrowserWindow({
+    width: b.width || 1180,
+    height: b.height || 780,
+    ...(Number.isFinite(b.x) && Number.isFinite(b.y) && positionIsVisible(b) ? { x: b.x, y: b.y } : {}),
+    minWidth: 720,
+    minHeight: 480,
+    title: 'CalendaWin',
+    icon: path.join(__dirname, 'assets', 'icon.png'),
+    backgroundColor: isLight() ? '#f6f6f9' : '#18181e',
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+  });
+  bigWin.setMenu(null);
+  bigWin.loadFile(path.join(__dirname, 'renderer', 'big.html'));
+  bigWin.once('ready-to-show', () => {
+    if (b.maximized) bigWin.maximize();
+    bigWin.show();
+  });
+  // F11: full screen; Esc leaves it
+  bigWin.webContents.on('before-input-event', (e, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F11') {
+      bigWin.setFullScreen(!bigWin.isFullScreen());
+      e.preventDefault();
+    } else if (input.key === 'Escape' && bigWin.isFullScreen()) {
+      bigWin.setFullScreen(false);
+    }
+  });
+  bigWin.on('close', () => {
+    config.bigBounds = { ...bigWin.getNormalBounds(), maximized: bigWin.isMaximized() };
+    saveConfig(config);
+  });
+  bigWin.on('closed', () => {
+    bigWin = null;
   });
 }
 
@@ -296,6 +354,7 @@ function menuTemplate(fromTray) {
     ...(fromTray
       ? [win?.isVisible() ? { label: t('hide'), click: () => win.hide() } : { label: t('show'), click: showWindow }, { type: 'separator' }]
       : []),
+    { label: t('openBig'), click: openBigCalendar },
     { label: t('refresh'), click: () => win.webContents.send('refresh') },
     { label: t('settings'), click: () => win.webContents.send('open-settings') },
     { type: 'separator' },
@@ -365,6 +424,7 @@ if (!app.requestSingleInstanceLock()) {
       config.lang = lang;
       i18n.setLang(lang);
       saveConfig(config);
+      bigWin?.webContents.send('lang', lang);
     });
     ipcMain.handle('needs-setup', () => !config.setupDone);
     ipcMain.handle('setup-done', () => {
@@ -398,8 +458,12 @@ if (!app.requestSingleInstanceLock()) {
       if (!COLOR_SCHEMES.includes(scheme)) return;
       config.colorScheme = scheme;
       saveConfig(config);
+      bigWin?.webContents.send('colors', colorsInfo());
     });
-    nativeTheme.on('updated', () => win?.webContents.send('colors', colorsInfo()));
+    nativeTheme.on('updated', () => {
+      win?.webContents.send('colors', colorsInfo());
+      bigWin?.webContents.send('colors', colorsInfo());
+    });
     ipcMain.handle('get-clarity', () => (Number.isFinite(config.glassClarity) ? config.glassClarity : 85));
     ipcMain.handle('set-clarity', (_e, value) => {
       config.glassClarity = Math.min(100, Math.max(0, Math.round(Number(value) || 0)));
@@ -416,6 +480,9 @@ if (!app.requestSingleInstanceLock()) {
     screen.on('display-metrics-changed', sendGeometry);
     ipcMain.handle('set-view', (_e, view) => setView(view));
     ipcMain.handle('fetch-events', (_e, force) => fetchAll(!!force));
+    ipcMain.handle('last-events', () => lastResult || fetchAll());
+    ipcMain.on('open-big', openBigCalendar);
+    ipcMain.on('toggle-fullscreen', () => bigWin?.setFullScreen(!bigWin.isFullScreen()));
 
     google = createGoogle({
       userDataDir: app.getPath('userData'),
@@ -491,13 +558,36 @@ if (!app.requestSingleInstanceLock()) {
       if (isMeetingUrl(url)) shell.openExternal(url);
     });
     // Compact view: the window follows the height of its content
+    let sizeSaveTimer;
+    ipcMain.on('resize-widget', (_e, size) => {
+      if (!win || settingsOpen) return;
+      const [x, y] = win.getPosition();
+      const width = clamp(Number(size?.width) || WIDTH, SIZE_LIMITS.minW, SIZE_LIMITS.maxW);
+      // The compact view keeps the height that fits its content
+      const height = currentView() === 'full' ? clamp(Number(size?.height) || HEIGHTS.full, SIZE_LIMITS.minH, SIZE_LIMITS.maxH) : win.getSize()[1];
+      win.setResizable(true);
+      win.setBounds({ x, y, width, height });
+      win.setResizable(false);
+      config.size = { width, height: currentView() === 'full' ? height : config.size?.height || HEIGHTS.full };
+      clearTimeout(sizeSaveTimer);
+      sizeSaveTimer = setTimeout(() => saveConfig(config), 400);
+    });
+    ipcMain.on('reset-widget-size', () => {
+      if (!win || settingsOpen) return;
+      delete config.size;
+      saveConfig(config);
+      const [x, y] = win.getPosition();
+      win.setResizable(true);
+      win.setBounds({ x, y, width: WIDTH, height: currentView() === 'full' ? HEIGHTS.full : win.getSize()[1] });
+      win.setResizable(false);
+    });
     ipcMain.on('fit-height', (_e, height) => {
       if (currentView() === 'next' && !settingsOpen) setHeight(Math.round(Math.min(Math.max(height, 150), 420)));
     });
     // The settings panel needs the full height, also in the compact view
     ipcMain.on('settings-open', (_e, open) => {
       settingsOpen = open;
-      setHeight(open ? HEIGHTS.full : HEIGHTS[currentView()]);
+      setHeight(open ? Math.max(fullHeight(), HEIGHTS.full) : viewHeight(currentView()));
     });
 
     // Notifications of the installed app are attributed to its Start menu shortcut

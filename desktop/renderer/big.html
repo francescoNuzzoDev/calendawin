@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+  <title>CalendaWin</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="big.css">
+</head>
+<body class="big">
+  <header class="b-head">
+    <div class="b-nav">
+      <button class="btn ghost" id="bToday" data-i18n="thisMonth"></button>
+      <button class="icon" id="bPrev" data-i18n-title="prevMonth" data-i18n-aria="prevMonth"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="icon" id="bNext" data-i18n-title="nextMonth" data-i18n-aria="nextMonth"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <h1 id="bTitle"></h1>
+    </div>
+    <div class="b-actions">
+      <button class="icon" id="bRefresh" data-i18n-title="refresh" data-i18n-aria="refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <button class="icon" id="bFull" data-i18n-title="fullscreen" data-i18n-aria="fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </header>
+
+  <main class="b-main">
+    <section class="b-month">
+      <div class="b-dows" id="bDows"></div>
+      <div class="b-grid" id="bGrid"></div>
+    </section>
+    <aside class="b-side">
+      <h2 id="bDayTitle"></h2>
+      <div class="b-error" id="bError" hidden></div>
+      <div class="b-list" id="bDayList"></div>
+    </aside>
+  </main>
+
+  <div class="details" id="details" hidden>
+    <div class="details-top">
+      <button class="icon" id="btnDetailsBack" data-i18n-title="back" data-i18n-aria="back">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <span data-i18n="eventDetails"></span>
+    </div>
+    <div class="details-scroll" id="detailsBody"></div>
+    <div class="details-actions">
+      <button class="btn ghost" id="btnOpenGoogle" data-i18n="openInGoogle" hidden></button>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="common.js"></script>
+  <script src="details.js"></script>
+  <script src="big.js"></script>
+</body>
+</html>

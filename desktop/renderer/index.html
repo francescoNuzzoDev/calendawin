@@ -28,6 +28,9 @@
         </div>
       </div>
       <div class="actions">
+        <button class="icon" id="btnBig" data-i18n-title="openBig" data-i18n-aria="openBig">
+          <svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
+        </button>
         <button class="icon" id="btnRefresh" data-i18n-title="refresh" data-i18n-aria="refresh">
           <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
         </button>
@@ -51,6 +54,7 @@
     <section class="agenda" id="agenda"></section>
 
     <footer class="foot" id="foot"></footer>
+    <div class="resize-grip" id="grip" data-i18n-title="resizeHint" aria-hidden="true"></div>
 
     <div class="details" id="details" hidden>
       <div class="details-top">
@@ -141,6 +145,7 @@
   </div>
   <script src="i18n.js"></script>
   <script src="glass.js"></script>
+  <script src="common.js"></script>
   <script src="app.js"></script>
   <script src="details.js"></script>
 </body>
